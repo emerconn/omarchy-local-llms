@@ -5,11 +5,11 @@ set -euo pipefail
 # and auto-stopping when the last pi-local session exits.
 #
 # Usage:
-#   pi-local [--128k|--12k|--low-vram] [--mtp] [pi args...]
+#   pi-local [--128k|--12k|--low-vram] [--base] [--mtp] [pi args...]
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
-RUNNER="$REPO_DIR/models/qwen4-35b-a3b/run.sh"
+MODEL_NAME="qwen4-35b-a3b-abliterated"
 
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8080}"
@@ -30,11 +30,14 @@ while (($# > 0)); do
     --128k)     PRESET="128k"; shift ;;
     --12k)      PRESET="12k"; shift ;;
     --low-vram) PRESET="low-vram"; shift ;;
+    --base)     MODEL_NAME="qwen4-35b-a3b"; shift ;;
     --mtp)      RUN_FLAGS+=(--mtp); shift ;;
     --)         shift; PI_ARGS+=("$@"); break ;;
     *)          PI_ARGS+=("$1"); shift ;;
   esac
 done
+
+RUNNER="$REPO_DIR/models/$MODEL_NAME/run.sh"
 
 mkdir -p "$SESSIONS_DIR"
 
@@ -96,7 +99,7 @@ trap cleanup EXIT INT TERM
   if server_healthy; then
     echo "Using already-running llama-server at http://${HOST}:${PORT}" >&2
   else
-    echo "Starting Qwen4-35B-A3B ($PRESET) in background (log: $LOG_FILE)..." >&2
+    echo "Starting $MODEL_NAME ($PRESET) in background (log: $LOG_FILE)..." >&2
     HOST="$HOST" PORT="$PORT" setsid "$RUNNER" "$PRESET" "${RUN_FLAGS[@]}" >"$LOG_FILE" 2>&1 </dev/null 9>&- &
     spid=$!
     echo "$spid" > "$PID_FILE"
