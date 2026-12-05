@@ -88,7 +88,7 @@ pi-local --low-vram
 pi-local --mtp
 ```
 
-*(You can still run `./models/qwen4-35b-a3b/run.sh` manually and connect with plain `pi`.)*
+*(You can still run `./models/qwen4-35b-a3b/run.sh` manually and connect with plain `pi`. Note: Qwen4's chat template supports thinking levels `off`, `low`, `high`, and `xhigh` — not `medium` — so set `"defaultThinkingLevel": "high"` in `~/.pi/agent/settings.json`.)*
 
 #### 4. Optional: systemd user service
 
