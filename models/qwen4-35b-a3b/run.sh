@@ -16,6 +16,13 @@ set -euo pipefail
 
 MODEL_DIR="${MODEL_DIR:-$HOME/Models/Qwen4-35B-A3B-UD-Q4_K_XL}"
 MODEL_FILE="${MODEL_FILE:-$MODEL_DIR/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf}"
+LLAMA_CPP_DIR="${LLAMA_CPP_DIR:-$HOME/.local/opt/llama.cpp}"
+if [[ -x "$LLAMA_CPP_DIR/llama-server" ]]; then
+  LLAMA_SERVER="$LLAMA_CPP_DIR/llama-server"
+  export LD_LIBRARY_PATH="$LLAMA_CPP_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+else
+  LLAMA_SERVER="llama-server"
+fi
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8080}"
 THREADS="${THREADS:-16}"
@@ -65,7 +72,7 @@ esac
 MOE_CACHE="${MOE_CACHE:-$DEFAULT_MOE_CACHE}"
 
 CMD=(
-  llama-server
+  "$LLAMA_SERVER"
   -m "$MODEL_FILE"
   --host "$HOST"
   --port "$PORT"

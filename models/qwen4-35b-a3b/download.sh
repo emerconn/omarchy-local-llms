@@ -6,7 +6,7 @@ MODEL_DIR="${MODEL_DIR:-$HOME/Models/Qwen4-35B-A3B-UD-Q4_K_XL}"
 mkdir -p "$MODEL_DIR"
 
 echo "Downloading unsloth/Qwen4-35B-A3B-GGUF (UD-Q4_K_XL) to $MODEL_DIR ..."
-uvx --from huggingface_hub hf download \
+hf download \
   unsloth/Qwen4-35B-A3B-GGUF \
   --include "UD-Q4_K_XL/*" \
   --local-dir "$HOME/Models/Qwen4-35B-A3B-GGUF-tmp"

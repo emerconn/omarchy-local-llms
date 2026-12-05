@@ -11,16 +11,24 @@ Reproducible local LLM setups and `llama-server` presets on Omarchy Linux.
 
 ## Prerequisites
 
-Install CUDA-accelerated `llama.cpp` from Arch `extra` (kept updated via `omarchy update`):
+1. **Hugging Face CLI** (for fast Xet model downloads):
 
 ```bash
-omarchy pkg add llama-cpp ggml-cuda
+uv tool install huggingface_hub
+```
+
+2. **`llama.cpp` with CUDA 13.5 (`b12969+` required for Qwen4):**
+
+Arch's `extra/llama-cpp` (`b12359`) does not yet include the `qwen4` pre-tokenizer. Install or update the latest official CUDA 13.5 prebuilt `llama.cpp` release into `~/.local/opt/llama.cpp/`:
+
+```bash
+./scripts/install-llama-cpp.sh
 ```
 
 Verify CUDA device detection:
 
 ```bash
-llama-server --list-devices
+~/.local/opt/llama.cpp/llama-server --list-devices
 ```
 
 ## Model Storage
@@ -73,6 +81,6 @@ systemctl --user stop llama-server@qwen4-35b-a3b
 
 ## Benchmarks
 
-| Model | Preset | VRAM | RAM | Prompt (tok/s) | Gen (tok/s) | Notes |
+| Model | Preset | Build | VRAM (incl. desktop) | RAM RSS | Gen (tok/s) | Notes |
 |---|---|---|---|---|---|---|
-| Qwen4-35B-A3B `UD-Q4_K_XL` | `12k` | _pending_ | _pending_ | _pending_ | _pending_ | — |
+| Qwen4-35B-A3B `UD-Q4_K_XL` | `12k` (`9 GiB` MoE cache) | `b13002` CUDA 13.5 | 13.5 GiB / 16 GiB | 21.2 GB | 14.8 (cold 1st turn) | Loads in 11s; speeds up once GPU expert cache warms |
