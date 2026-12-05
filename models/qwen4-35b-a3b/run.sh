@@ -11,7 +11,7 @@ set -euo pipefail
 #   MODEL_DIR   (default: $HOME/Models/Qwen4-35B-A3B-UD-Q4_K_XL)
 #   HOST        (default: 127.0.0.1)
 #   PORT        (default: 8080)
-#   THREADS     (default: 16)
+#   THREADS     (default: 24)
 #   MOE_CACHE   (override --moe-cache-mib in MiB)
 
 MODEL_DIR="${MODEL_DIR:-$HOME/Models/Qwen4-35B-A3B-UD-Q4_K_XL}"
@@ -25,7 +25,7 @@ else
 fi
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8080}"
-THREADS="${THREADS:-16}"
+THREADS="${THREADS:-24}"
 
 PRESET="12k"
 USE_MTP=0

@@ -110,4 +110,5 @@ systemctl --user stop llama-server@qwen4-35b-a3b
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `12k` (`9 GiB` MoE cache) | `b13002` CUDA 13.5 | 13.5 GiB / 16 GiB | 21.2 GB | 14.8 (cold 1st turn) | Loads in 11s; speeds up once GPU expert cache warms |
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (FP16 KV, `7.5 GiB` cache) | `b13002` CUDA 13.5 | 14.5 GiB / 16 GiB | 25 GiB cached | 76.0 (warm) | 79 tok/s prompt |
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `8 GiB` cache, MTP) | `b13002` CUDA 13.5 | 14.3 GiB / 16 GiB | 25 GiB cached | 73.8 (warm) | 36 tok/s prompt; MTP hurts when experts are CPU-offloaded |
-| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `9 GiB` cache) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | **90.8** (warm) | **83 tok/s prompt (+19.5% gen vs baseline); current default** |
+| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `9 GiB` cache, `-t 16`) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | 93.1 (warm) | 94 tok/s prompt |
+| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `9 GiB` cache, `-t 24`) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | **100.4** (warm) | **100 tok/s prompt; Ryzen 9 5950X sweet spot (current default)** |
