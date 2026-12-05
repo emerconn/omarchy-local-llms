@@ -1,0 +1,11 @@
+# Model weights (keep in ~/Models/, never commit)
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Local env / secrets / logs
+.env
+.env.*
+*.log

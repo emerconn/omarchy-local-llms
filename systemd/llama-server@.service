@@ -1,0 +1,12 @@
+[Unit]
+Description=Local LLM server (%i) via llama-server
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/workspace/gh/emerconn/omarchy-local-llms/models/%i/run.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
