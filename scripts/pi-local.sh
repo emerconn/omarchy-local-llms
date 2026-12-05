@@ -97,7 +97,7 @@ trap cleanup EXIT INT TERM
     echo "Using already-running llama-server at http://${HOST}:${PORT}" >&2
   else
     echo "Starting Qwen4-35B-A3B ($PRESET) in background (log: $LOG_FILE)..." >&2
-    HOST="$HOST" PORT="$PORT" setsid "$RUNNER" "$PRESET" "${RUN_FLAGS[@]}" >"$LOG_FILE" 2>&1 </dev/null &
+    HOST="$HOST" PORT="$PORT" setsid "$RUNNER" "$PRESET" "${RUN_FLAGS[@]}" >"$LOG_FILE" 2>&1 </dev/null 9>&- &
     spid=$!
     echo "$spid" > "$PID_FILE"
 
