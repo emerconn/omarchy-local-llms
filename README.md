@@ -54,7 +54,7 @@ By keeping experts (`-cmoe`) and `per_layer_token_embd` in system RAM while cach
 # Default: 12k context, 9 GiB GPU expert cache (~12.4 GB VRAM total)
 ./models/qwen4-35b-a3b/run.sh 12k
 
-# 128k context, q8_0 KV + 8.5 GiB GPU expert cache + -b 2048 -ub 1024 (~14.9 GB VRAM incl. desktop)
+# 128k context, q8_0 KV + 7.5 GiB GPU expert cache + -b 2048 -ub 1024 (~13.9 GB VRAM incl. desktop, ~2.4 GiB free)
 ./models/qwen4-35b-a3b/run.sh 128k
 
 # Minimal VRAM: 12k context, no GPU expert cache (~3.4 GB VRAM total)

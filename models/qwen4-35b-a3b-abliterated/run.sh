@@ -54,7 +54,7 @@ case "$PRESET" in
     ;;
   128k)
     CTX=131072
-    DEFAULT_MOE_CACHE=8704   # ~3.1 GB base + ~1.7 GB q8_0 KV + 8.5 GB cache + -ub 1024 = ~14.9 GB VRAM incl. desktop
+    DEFAULT_MOE_CACHE=7680   # ~3.1 GB base + ~1.7 GB q8_0 KV + 7.5 GB cache + -ub 1024 = ~13.9 GB VRAM incl. desktop (~2.4 GiB free)
     ;;
   low-vram)
     CTX=12288
