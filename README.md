@@ -54,7 +54,7 @@ By keeping experts (`-cmoe`) and `per_layer_token_embd` in system RAM while cach
 # Default: 12k context, 9 GiB GPU expert cache (~12.4 GB VRAM total)
 ./models/qwen4-35b-a3b/run.sh 12k
 
-# 128k context, 6 GiB GPU expert cache (~12.4 GB VRAM total)
+# 128k context, 7.5 GiB GPU expert cache (~15.0 GB VRAM incl. desktop)
 ./models/qwen4-35b-a3b/run.sh 128k
 
 # Minimal VRAM: 12k context, no GPU expert cache (~3.4 GB VRAM total)
@@ -108,3 +108,4 @@ systemctl --user stop llama-server@qwen4-35b-a3b
 | Model | Preset | Build | VRAM (incl. desktop) | RAM RSS | Gen (tok/s) | Notes |
 |---|---|---|---|---|---|---|
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `12k` (`9 GiB` MoE cache) | `b13002` CUDA 13.5 | 13.5 GiB / 16 GiB | 21.2 GB | 14.8 (cold 1st turn) | Loads in 11s; speeds up once GPU expert cache warms |
+| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`6 GiB` MoE cache) | `b13002` CUDA 13.5 | 13.5 GiB / 16 GiB | 25 GiB cached | **73** (warm) | Tested live via `pi-local` |
