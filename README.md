@@ -54,7 +54,7 @@ By keeping experts (`-cmoe`) and `per_layer_token_embd` in system RAM while cach
 # Default: 12k context, 9 GiB GPU expert cache (~12.4 GB VRAM total)
 ./models/qwen4-35b-a3b/run.sh 12k
 
-# 128k context, q8_0 KV cache + 9 GiB GPU expert cache (~15.0 GB VRAM incl. desktop)
+# 128k context, q8_0 KV + 8.5 GiB GPU expert cache + -b 2048 -ub 1024 (~14.9 GB VRAM incl. desktop)
 ./models/qwen4-35b-a3b/run.sh 128k
 
 # Minimal VRAM: 12k context, no GPU expert cache (~3.4 GB VRAM total)
@@ -111,4 +111,5 @@ systemctl --user stop llama-server@qwen4-35b-a3b
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (FP16 KV, `7.5 GiB` cache) | `b13002` CUDA 13.5 | 14.5 GiB / 16 GiB | 25 GiB cached | 76.0 (warm) | 79 tok/s prompt |
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `8 GiB` cache, MTP) | `b13002` CUDA 13.5 | 14.3 GiB / 16 GiB | 25 GiB cached | 73.8 (warm) | 36 tok/s prompt; MTP hurts when experts are CPU-offloaded |
 | Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `9 GiB` cache, `-t 16`) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | 93.1 (warm) | 94 tok/s prompt |
-| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `9 GiB` cache, `-t 24`) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | **100.4** (warm) | **100 tok/s prompt; Ryzen 9 5950X sweet spot (current default)** |
+| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `9 GiB` cache, `-t 24`) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | **100.4** (short) | 100 tok/s short prompt; 931 tok/s on 5.8k prompt |
+| Qwen4-35B-A3B `UD-Q4_K_XL` | `128k` (`q8_0` KV, `8.5 GiB` cache, `-t 24`, `-b 2048 -ub 1024`) | `b13002` CUDA 13.5 | 14.6 GiB / 16 GiB | 25 GiB cached | **89.4** (5.8k prompt) | **1,507 tok/s prefill (+61%, 3.9s for 5.8k tok); ~1.4 GiB free VRAM (current default)** |

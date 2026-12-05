@@ -61,7 +61,7 @@ case "$PRESET" in
     ;;
   128k)
     CTX=131072
-    DEFAULT_MOE_CACHE=9216   # ~3.1 GB base + ~1.7 GB q8_0 KV + 9 GB cache = ~13.8 GB VRAM (+ ~1.1 GB desktop)
+    DEFAULT_MOE_CACHE=8704   # ~3.1 GB base + ~1.7 GB q8_0 KV + 8.5 GB cache + -ub 1024 = ~14.9 GB VRAM incl. desktop
     ;;
   low-vram)
     CTX=12288
@@ -82,6 +82,8 @@ CMD=(
   -fa on
   -ctk q8_0
   -ctv q8_0
+  -b 2048
+  -ub 1024
   -c "$CTX"
   -np 1
   -t "$THREADS"
