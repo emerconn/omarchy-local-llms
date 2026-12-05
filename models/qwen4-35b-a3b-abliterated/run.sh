@@ -89,6 +89,11 @@ if (( MOE_CACHE > 0 )); then
   CMD+=(--moe-cache-mib "$MOE_CACHE")
 fi
 
+MMPROJ_FILE="${MMPROJ_FILE:-$MODEL_DIR/mmproj-BF16.gguf}"
+if [[ -f "$MMPROJ_FILE" ]]; then
+  CMD+=(--mmproj "$MMPROJ_FILE")
+fi
+
 if (( USE_MTP == 1 )); then
   CMD+=(--spec-type draft-mtp --spec-draft-n-max 2)
 fi
