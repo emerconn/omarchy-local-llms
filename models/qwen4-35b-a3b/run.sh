@@ -74,6 +74,7 @@ MOE_CACHE="${MOE_CACHE:-$DEFAULT_MOE_CACHE}"
 CMD=(
   "$LLAMA_SERVER"
   -m "$MODEL_FILE"
+  --alias qwen4-35b-a3b
   --host "$HOST"
   --port "$PORT"
   --jinja

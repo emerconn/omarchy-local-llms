@@ -66,7 +66,26 @@ By keeping experts (`-cmoe`) and `per_layer_token_embd` in system RAM while cach
 
 Open the built-in Web UI at `http://127.0.0.1:8080` or point any OpenAI-compatible client at `http://127.0.0.1:8080/v1`.
 
-#### 3. Optional: systemd user service
+#### 3. Use with Pi (`pi-coding-agent`)
+
+Symlink the tracked `pi/models.json` into `~/.pi/agent/`:
+
+```bash
+ln -sfn ~/workspace/gh/emerconn/omarchy-local-llms/pi/models.json ~/.pi/agent/models.json
+pi --list-models
+```
+
+Start `llama-server` in one terminal (or via the systemd user service below), then launch Pi in your project directory:
+
+```bash
+# Terminal 1: start Qwen4-35B-A3B (use 128k for coding sessions)
+./models/qwen4-35b-a3b/run.sh 128k
+
+# Terminal 2: launch Pi against the local server
+pi
+```
+
+#### 4. Optional: systemd user service
 
 ```bash
 mkdir -p ~/.config/systemd/user
