@@ -68,22 +68,27 @@ Open the built-in Web UI at `http://127.0.0.1:8080` or point any OpenAI-compatib
 
 #### 3. Use with Pi (`pi-coding-agent`)
 
-Symlink the tracked `pi/models.json` into `~/.pi/agent/`:
+Symlink the tracked `pi/models.json` and the `pi-local` auto-start/auto-stop wrapper:
 
 ```bash
 ln -sfn ~/workspace/gh/emerconn/omarchy-local-llms/pi/models.json ~/.pi/agent/models.json
+ln -sfn ~/workspace/gh/emerconn/omarchy-local-llms/scripts/pi-local.sh ~/.local/bin/pi-local
 pi --list-models
 ```
 
-Start `llama-server` in one terminal (or via the systemd user service below), then launch Pi in your project directory:
+Then run **`pi-local`** in any project directory — it automatically starts `Qwen4-35B-A3B` (`128k` context by default), reuses the server if you open multiple `pi-local` terminals, and stops `llama-server` to free VRAM/RAM when the last session closes:
 
 ```bash
-# Terminal 1: start Qwen4-35B-A3B (use 128k for coding sessions)
-./models/qwen4-35b-a3b/run.sh 128k
+# Default: 128k context preset
+pi-local
 
-# Terminal 2: launch Pi against the local server
-pi
+# Override preset or enable MTP draft head
+pi-local --12k
+pi-local --low-vram
+pi-local --mtp
 ```
+
+*(You can still run `./models/qwen4-35b-a3b/run.sh` manually and connect with plain `pi`.)*
 
 #### 4. Optional: systemd user service
 
