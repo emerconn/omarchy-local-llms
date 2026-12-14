@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Launch Pi against local Qwen4-35B-A3B llama-server, auto-starting on open
+# Launch Pi against a local llama-server model, auto-starting on open
 # and auto-stopping when the last pi-local session exits.
 #
 # Usage:
-#   pi-local [--128k|--12k|--low-vram] [--base] [--mtp] [pi args...]
+#   pi-local [--128k|--12k|--low-vram] [--swift|--base|--abliterated|--model NAME] [--mtp] [pi args...]
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
-MODEL_NAME="qwen4-35b-a3b-abliterated"
+MODEL_NAME=""
 
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8080}"
@@ -27,17 +27,59 @@ PI_ARGS=()
 
 while (($# > 0)); do
   case "$1" in
-    --128k)     PRESET="128k"; shift ;;
-    --12k)      PRESET="12k"; shift ;;
-    --low-vram) PRESET="low-vram"; shift ;;
-    --base)     MODEL_NAME="qwen4-35b-a3b"; shift ;;
-    --mtp)      RUN_FLAGS+=(--mtp); shift ;;
-    --)         shift; PI_ARGS+=("$@"); break ;;
-    *)          PI_ARGS+=("$1"); shift ;;
+    --128k)        PRESET="128k"; shift ;;
+    --12k)         PRESET="12k"; shift ;;
+    --low-vram)    PRESET="low-vram"; shift ;;
+    --swift)       MODEL_NAME="swift-qwen4-35b-a3b"; shift ;;
+    --base)        MODEL_NAME="qwen4-35b-a3b"; shift ;;
+    --abliterated) MODEL_NAME="qwen4-35b-a3b-abliterated"; shift ;;
+    --model)
+      if (($# < 2)); then
+        echo "--model requires a model name" >&2
+        exit 1
+      fi
+      MODEL_NAME="$2"
+      shift 2
+      ;;
+    --mtp)         RUN_FLAGS+=(--mtp); shift ;;
+    --)            shift; PI_ARGS+=("$@"); break ;;
+    *)             PI_ARGS+=("$1"); shift ;;
   esac
 done
 
-RUNNER="$REPO_DIR/models/$MODEL_NAME/run.sh"
+select_model() {
+  local models=()
+  local dir name choice
+  for dir in "$REPO_DIR"/models/*/; do
+    [[ -f "${dir}run.sh" ]] || continue
+    name="$(basename "$dir")"
+    models+=("$name")
+  done
+
+  if (( ${#models[@]} == 0 )); then
+    echo "No models found under $REPO_DIR/models/" >&2
+    exit 1
+  fi
+
+  echo "Select a local model:" >&2
+  local i
+  for i in "${!models[@]}"; do
+    printf "  %d) %s\n" "$((i + 1))" "${models[$i]}" >&2
+  done
+
+  while true; do
+    printf "Enter number [1-%d]: " "${#models[@]}" >&2
+    if ! IFS= read -r choice; then
+      echo "" >&2
+      exit 1
+    fi
+    if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#models[@]} )); then
+      MODEL_NAME="${models[$((choice - 1))]}"
+      return 0
+    fi
+    echo "Invalid selection: '$choice'. Enter a number from 1 to ${#models[@]}." >&2
+  done
+}
 
 mkdir -p "$SESSIONS_DIR"
 
@@ -55,6 +97,19 @@ prune_dead_sessions() {
 server_healthy() {
   curl -sf "$HEALTH_URL" 2>/dev/null | grep -q ok
 }
+
+if [[ -z "$MODEL_NAME" ]] && ! server_healthy; then
+  select_model
+fi
+
+RUNNER=""
+if [[ -n "$MODEL_NAME" ]]; then
+  RUNNER="$REPO_DIR/models/$MODEL_NAME/run.sh"
+  if [[ ! -x "$RUNNER" ]]; then
+    echo "Model runner not found or not executable: $RUNNER" >&2
+    exit 1
+  fi
+fi
 
 cleanup() {
   (

@@ -76,11 +76,16 @@ ln -sfn ~/workspace/gh/emerconn/omarchy-local-llms/scripts/pi-local.sh ~/.local/
 pi --list-models
 ```
 
-Then run **`pi-local`** in any project directory — it automatically starts `Qwen4-35B-A3B` (`128k` context by default), reuses the server if you open multiple `pi-local` terminals, and stops `llama-server` to free VRAM/RAM when the last session closes:
+Then run **`pi-local`** in any project directory — it prompts you to pick a model (1/2/3) if none is running yet, starts `llama-server` (`128k` context by default), reuses the server if you open multiple `pi-local` terminals, and stops `llama-server` to free VRAM/RAM when the last session closes:
 
 ```bash
-# Default: 128k context preset
+# Interactive model picker (128k context preset)
 pi-local
+
+# Skip the prompt with a model flag
+pi-local --swift
+pi-local --base
+pi-local --abliterated
 
 # Override preset or enable MTP draft head
 pi-local --12k
