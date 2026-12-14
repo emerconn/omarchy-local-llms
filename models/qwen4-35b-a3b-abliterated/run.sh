@@ -5,7 +5,7 @@ set -euo pipefail
 # Tuned for: RTX 5070 Ti (16 GB VRAM, ~14.2 GB free w/ Hyprland) + Ryzen 9 5950X (16c/32t) + 31 GiB RAM
 #
 # Usage:
-#   ./run.sh [128k|12k|low-vram] [--mtp] [extra llama-server args...]
+#   ./run.sh [128k|12k|low-vram] [--mmproj|--no-mmproj] [--mtp] [extra llama-server args...]
 
 MODEL_DIR="${MODEL_DIR:-$HOME/Models/Qwen4-35B-A3B-abliterated-UD-Q4_K_M}"
 MODEL_FILE="${MODEL_FILE:-$MODEL_DIR/Qwen4-35B-A3B-abliterated-UD-Q4_K_M-00001-of-00002.gguf}"
@@ -21,6 +21,7 @@ PORT="${PORT:-8080}"
 THREADS="${THREADS:-24}"
 
 PRESET="128k"
+USE_MMPROJ=1
 USE_MTP=0
 EXTRA_ARGS=()
 
@@ -28,6 +29,14 @@ while (($# > 0)); do
   case "$1" in
     12k|128k|low-vram)
       PRESET="$1"
+      shift
+      ;;
+    --mmproj)
+      USE_MMPROJ=1
+      shift
+      ;;
+    --no-mmproj)
+      USE_MMPROJ=0
       shift
       ;;
     --mtp)
@@ -54,7 +63,11 @@ case "$PRESET" in
     ;;
   128k)
     CTX=131072
-    DEFAULT_MOE_CACHE=7680   # ~3.1 GB base + ~1.7 GB q8_0 KV + 7.5 GB cache + -ub 1024 = ~13.9 GB VRAM incl. desktop (~2.4 GiB free)
+    if (( USE_MMPROJ == 1 )); then
+      DEFAULT_MOE_CACHE=7680 # leaves headroom for ~900 MiB mmproj-BF16.gguf
+    else
+      DEFAULT_MOE_CACHE=8704 # ~8.5 GiB MoE cache when text-only
+    fi
     ;;
   low-vram)
     CTX=12288
@@ -90,7 +103,7 @@ if (( MOE_CACHE > 0 )); then
 fi
 
 MMPROJ_FILE="${MMPROJ_FILE:-$MODEL_DIR/mmproj-BF16.gguf}"
-if [[ -f "$MMPROJ_FILE" ]]; then
+if (( USE_MMPROJ == 1 )) && [[ -f "$MMPROJ_FILE" ]]; then
   CMD+=(--mmproj "$MMPROJ_FILE")
 fi
 
@@ -102,5 +115,5 @@ if (( ${#EXTRA_ARGS[@]} > 0 )); then
   CMD+=("${EXTRA_ARGS[@]}")
 fi
 
-echo "Starting Qwen4-35B-A3B Abliterated ($PRESET, ctx=$CTX, moe-cache=${MOE_CACHE}MiB, mtp=$USE_MTP) on http://${HOST}:${PORT}"
+echo "Starting Qwen4-35B-A3B Abliterated ($PRESET, ctx=$CTX, moe-cache=${MOE_CACHE}MiB, mmproj=$USE_MMPROJ, mtp=$USE_MTP) on http://${HOST}:${PORT}"
 exec "${CMD[@]}"

@@ -28,6 +28,7 @@ PORT="${PORT:-8080}"
 THREADS="${THREADS:-24}"
 
 PRESET="12k"
+USE_MMPROJ=1
 USE_MTP=0
 EXTRA_ARGS=()
 
@@ -35,6 +36,14 @@ while (($# > 0)); do
   case "$1" in
     12k|128k|low-vram)
       PRESET="$1"
+      shift
+      ;;
+    --mmproj)
+      USE_MMPROJ=1
+      shift
+      ;;
+    --no-mmproj)
+      USE_MMPROJ=0
       shift
       ;;
     --mtp)
@@ -61,7 +70,11 @@ case "$PRESET" in
     ;;
   128k)
     CTX=131072
-    DEFAULT_MOE_CACHE=7680   # ~3.1 GB base + ~1.7 GB q8_0 KV + 7.5 GB cache + -ub 1024 = ~13.9 GB VRAM incl. desktop (~2.4 GiB free)
+    if (( USE_MMPROJ == 1 )); then
+      DEFAULT_MOE_CACHE=7680 # leaves headroom for ~900 MiB mmproj-BF16.gguf
+    else
+      DEFAULT_MOE_CACHE=8704 # ~8.5 GiB MoE cache when text-only
+    fi
     ;;
   low-vram)
     CTX=12288
@@ -96,6 +109,11 @@ if (( MOE_CACHE > 0 )); then
   CMD+=(--moe-cache-mib "$MOE_CACHE")
 fi
 
+MMPROJ_FILE="${MMPROJ_FILE:-$MODEL_DIR/mmproj-BF16.gguf}"
+if (( USE_MMPROJ == 1 )) && [[ -f "$MMPROJ_FILE" ]]; then
+  CMD+=(--mmproj "$MMPROJ_FILE")
+fi
+
 if (( USE_MTP == 1 )); then
   CMD+=(--spec-type draft-mtp --spec-draft-n-max 2)
 fi
@@ -104,5 +122,5 @@ if (( ${#EXTRA_ARGS[@]} > 0 )); then
   CMD+=("${EXTRA_ARGS[@]}")
 fi
 
-echo "Starting Qwen4-35B-A3B ($PRESET, ctx=$CTX, moe-cache=${MOE_CACHE}MiB, mtp=$USE_MTP) on http://${HOST}:${PORT}"
+echo "Starting Qwen4-35B-A3B ($PRESET, ctx=$CTX, moe-cache=${MOE_CACHE}MiB, mmproj=$USE_MMPROJ, mtp=$USE_MTP) on http://${HOST}:${PORT}"
 exec "${CMD[@]}"

@@ -5,11 +5,12 @@ set -euo pipefail
 # and auto-stopping when the last pi-local session exits.
 #
 # Usage:
-#   pi-local [--128k|--12k|--low-vram] [--swift|--base|--abliterated|--model NAME] [--mtp] [pi args...]
+#   pi-local [--128k|--12k|--low-vram] [--swift|--base|--abliterated|--model NAME] [--mmproj|--no-mmproj] [--mtp] [pi args...]
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
 MODEL_NAME=""
+MMPROJ_CHOICE=""
 
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8080}"
@@ -41,6 +42,8 @@ while (($# > 0)); do
       MODEL_NAME="$2"
       shift 2
       ;;
+    --mmproj)      MMPROJ_CHOICE="yes"; shift ;;
+    --no-mmproj)   MMPROJ_CHOICE="no"; shift ;;
     --mtp)         RUN_FLAGS+=(--mtp); shift ;;
     --)            shift; PI_ARGS+=("$@"); break ;;
     *)             PI_ARGS+=("$1"); shift ;;
@@ -81,6 +84,22 @@ select_model() {
   done
 }
 
+select_mmproj() {
+  local choice
+  while true; do
+    printf "Enable vision (mmproj, ~900 MiB VRAM)? [y/N]: " >&2
+    if ! IFS= read -r choice; then
+      echo "" >&2
+      exit 1
+    fi
+    case "${choice,,}" in
+      ""|n|no)  MMPROJ_CHOICE="no"; return 0 ;;
+      y|yes)    MMPROJ_CHOICE="yes"; return 0 ;;
+      *)        echo "Invalid selection: '$choice'. Enter y or n." >&2 ;;
+    esac
+  done
+}
+
 mkdir -p "$SESSIONS_DIR"
 
 prune_dead_sessions() {
@@ -98,8 +117,19 @@ server_healthy() {
   curl -sf "$HEALTH_URL" 2>/dev/null | grep -q ok
 }
 
-if [[ -z "$MODEL_NAME" ]] && ! server_healthy; then
-  select_model
+if ! server_healthy; then
+  if [[ -z "$MODEL_NAME" ]]; then
+    select_model
+  fi
+  if [[ -z "$MMPROJ_CHOICE" ]]; then
+    select_mmproj
+  fi
+fi
+
+if [[ "$MMPROJ_CHOICE" == "yes" ]]; then
+  RUN_FLAGS+=(--mmproj)
+elif [[ "$MMPROJ_CHOICE" == "no" ]]; then
+  RUN_FLAGS+=(--no-mmproj)
 fi
 
 RUNNER=""
